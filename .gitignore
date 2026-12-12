@@ -1,0 +1,5 @@
+# Large raw CSVs, only used for testing
+data/*.csv
+
+# macOS
+.DS_Store
