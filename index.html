@@ -1462,7 +1462,7 @@ html,body,.card,.side,.topbar,.fpill,.kpc{transition:background-color .35s,color
   <div class="spec">
     <div><div class="k">SOURCE</div><div class="v">Cincinnati Police</div></div>
     <div><div class="k">PORTAL</div><div class="v">data.cincinnati-oh.gov</div></div>
-    <div><div class="k">DATASET</div><div class="v">Reported Crime</div></div>
+    <div><div class="k">DATASET</div><div class="v">CPD Reported Crime Dataset</div></div>
     <div><div class="k">DOWNLOADED</div><div class="v" data-downloaded></div></div>
     <div><div class="k">RAW RECORDS</div><div class="v" data-raw></div></div>
     <div><div class="k">USED (2020–25)</div><div class="v" data-total></div></div>
@@ -1942,7 +1942,7 @@ function buildInsights(){
   const down3 = v[e] < v[e - 1] && v[e - 1] < v[e - 2] && v[e - 2] < v[e - 3], up3 = v[e] > v[e - 1] && v[e - 1] > v[e - 2] && v[e - 2] > v[e - 3];
   if (e - 14 >= 0){ const a = d3.sum(v.slice(e - 14, e - 11)), b = d3.sum(last3), ch = a ? (b - a)/a : 0;
     L.push({k:'Recent months', t: down3 ? `Reports declined for ${insHL('3 months')} in a row, from October to December ${Y}.` : up3 ? `Reports rose for ${insHL('3 months')} in a row, from October to December ${Y}.` : `October to December ${Y} had ${insHL((ch > 0 ? '+' : '−') + pct(Math.abs(ch)))} ${ch > 0 ? 'more' : 'fewer'} reports than the same months of ${P}.`,
-      w: down3 ? `Late-year months usually bring fewer reports, so compare with last year too: ${ch > 0 ? 'up' : 'down'} ${pct(Math.abs(ch))} on October–December ${P}. An improving pattern so far, not a forecast.` : `Comparing the same months removes the normal seasonal swing, since summer months usually bring more reports than winter.`}); }
+      w: down3 ? `Late-year months usually bring fewer reports, so compare with last year too: ${ch > 0 ? 'up' : 'down'} ${pct(Math.abs(ch))} on October–December ${P}. ${ch > 0 ? 'Up' : 'Down'} so far compared with the same months last year, not a forecast.` : `Comparing the same months removes the normal seasonal swing, since summer months usually bring more reports than winter.`}); }
   // 3. biggest share
   const cats = catTotals().filter(d => cOK(d.i) || state.ctype === 'all').sort((a,b) => b.k - a.k), ct = d3.sum(cats, d => d.k) || 1;
   const veh = cats.filter(d => ['Theft from Auto','Auto Theft'].includes(CATS[d.i])), vk = d3.sum(veh, d => d.k);
@@ -1953,7 +1953,7 @@ function buildInsights(){
     for (const r of DATA.A) if (base(r, {anyYear:true, anyNb:true})) { if (r[1] === P) y0[r[0]] += r[4]; if (r[1] === Y) y1[r[0]] += r[4]; }
     const min = state.ctype === 'all' ? 300 : 40, cand = d3.range(NB.length).filter(i => y0[i] >= min && !/Unknown/.test(NB[i])).map(i => ({i, ch:(y1[i] - y0[i])/y0[i]})).sort((a,b) => b.ch - a.ch);
     if (cand.length && kP){ const up = cand[0], dn = cand[cand.length - 1];
-      L.push({k:'Where', t:`${NB[up.i]} saw the biggest jump: ${insHL('+' + pct(Math.max(0, up.ch)))} in ${Y} vs ${P}. ${NB[dn.i]} improved most, at ${pct(dn.ch)}.`, w:`A one-year jump can reflect a short-term spike or a change in reporting, so it is worth watching rather than a firm conclusion. Only neighborhoods with at least ${min} reports in ${P} are compared.`}); } }
+      L.push({k:'Where', t:`${NB[up.i]} saw the biggest jump: ${insHL('+' + pct(Math.max(0, up.ch)))} in ${Y} vs ${P}. ${NB[dn.i]} fell most, at ${pct(dn.ch)}.`, w:`A one-year jump can reflect a short-term spike or a change in reporting, so it is worth watching rather than a firm conclusion. Only neighborhoods with at least ${min} reports in ${P} are compared.`}); } }
   else { const all = byNb(), ord = d3.range(NB.length).sort((a,b) => all[b] - all[a]), yrs = yrsSpan();
     const rates = d3.range(NB.length).filter(RATE_OK).map(i => ({i, r: all[i]/yrs/POP[i]*1000})).sort((a,b) => b.r - a.r), ri = rates.findIndex(d => d.i === state.sel);
     L.push({k:'Where', t:`${where()} ranks ${insHL('#' + (ord.indexOf(state.sel) + 1))} of ${NB.length} for ${ctLabel()} by count${ri >= 0 ? `, and #${ri + 1} of ${rates.length} per resident` : ''}.`, w: ri >= 0 ? `That is about ${f1(rates[ri].r)} reports per 1,000 residents a year. Per-resident rates are fairer when neighborhoods differ in size.` : `There is no reliable population figure for this area, so it cannot be ranked per resident.`}); }
