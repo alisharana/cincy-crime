@@ -1946,8 +1946,8 @@ function buildInsights(){
   // 3. biggest share
   const cats = catTotals().filter(d => cOK(d.i) || state.ctype === 'all').sort((a,b) => b.k - a.k), ct = d3.sum(cats, d => d.k) || 1;
   const veh = cats.filter(d => ['Theft from Auto','Auto Theft'].includes(CATS[d.i])), vk = d3.sum(veh, d => d.k);
-  if (veh.length === 2 && vk/ct >= .25) L.push({k:'What', t:`Vehicle-related theft makes up ${insHL(pct(vk/ct))} of ${where() === 'Citywide' ? 'all' : where() + "'s"} ${ctLabel()} reports (${yLabel()}).`, w:`That means thefts from cars plus stolen vehicles. Few of these cases end in an arrest, so prevention steps like locking up and not leaving valuables in sight matter most.`});
-  else if (cats.length > 1) L.push({k:'What', t:`${cats[0] && CATS[cats[0].i] === 'Lower-level offenses' ? 'Lower-level offenses' : CATS[cats[0].i]} is the most common, at ${insHL(pct(cats[0].k/ct))} of ${ctLabel()} ${state.sel === null ? 'citywide' : 'in ' + where()} (${yLabel()}).`, w:`Knowing the most common crime shows where prevention can make the biggest difference.`});
+  if (veh.length === 2 && vk/ct >= .25) L.push({k:'What', t:`Vehicle-related theft makes up ${insHL(pct(vk/ct))} of ${where() === 'Citywide' ? 'all' : where() + "'s"} ${ctLabel()} reports (${yLabel()}).`, w:`That means thefts from cars plus stolen vehicles, counted together. Few of these cases end in an arrest.`});
+  else if (cats.length > 1) L.push({k:'What', t:`${cats[0] && CATS[cats[0].i] === 'Lower-level offenses' ? 'Lower-level offenses' : CATS[cats[0].i]} is the most common, at ${insHL(pct(cats[0].k/ct))} of ${ctLabel()} ${state.sel === null ? 'citywide' : 'in ' + where()} (${yLabel()}).`, w:`The next most common is ${CATS[cats[1].i] === 'Lower-level offenses' ? 'Lower-level offenses' : CATS[cats[1].i].toLowerCase()}, at ${pct(cats[1].k/ct)}.`});
   // 4. where
   if (state.sel === null){ const y0 = new Array(NB.length).fill(0), y1 = new Array(NB.length).fill(0);
     for (const r of DATA.A) if (base(r, {anyYear:true, anyNb:true})) { if (r[1] === P) y0[r[0]] += r[4]; if (r[1] === Y) y1[r[0]] += r[4]; }
@@ -1959,10 +1959,10 @@ function buildInsights(){
     L.push({k:'Where', t:`${where()} ranks ${insHL('#' + (ord.indexOf(state.sel) + 1))} of ${NB.length} for ${ctLabel()} by count${ri >= 0 ? `, and #${ri + 1} of ${rates.length} per resident` : ''}.`, w: ri >= 0 ? `That is about ${f1(rates[ri].r)} reports per 1,000 residents a year. Per-resident rates are fairer when neighborhoods differ in size.` : `There is no reliable population figure for this area, so it cannot be ranked per resident.`}); }
   // 5. when
   const g = hourGrid(), tot = d3.sum(g, d => d.v) || 1, eve = d3.sum(g.filter(d => d.h >= 17 || d.h <= 1), d => d.v)/tot; let b = g[0]; g.forEach(d => { if (d.v > b.v) b = d; });
-  L.push({k:'When', t:`${insHL(pct(eve))} of ${ctLabel()} with a known time happen between 5 PM and 2 AM, and the most reports come on ${DOWL[b.d]}s around ${hrL(b.h)}.`, w:`Evening hours deserve the most attention: lighting, cameras and locking up before dark. This covers all six years; reports with an unknown time are left out.`});
+  L.push({k:'When', t:`${insHL(pct(eve))} of ${ctLabel()} with a known time happen between 5 PM and 2 AM, and the most reports come on ${DOWL[b.d]}s around ${hrL(b.h)}.`, w:`That window is 9 of the day's 24 hours. This covers all six years; reports with an unknown time are left out.`});
   // 6. arrests
   const ac = catTotals().filter(d => d.k >= 50 && CATS[d.i] !== 'Homicide' && (state.ctype === 'all' || cOK(d.i) || state.ctype.length === 1 && CT[d.i] === state.ctype)).map(d => ({...d, r: d.a/d.k})).sort((a,b) => a.r - b.r);
-  if (ac.length) L.push({k:'Outcome', t:`Only ${insHL(Math.round(ac[0].r*100) + ' in 100')} ${CATS[ac[0].i] === 'Lower-level offenses' ? 'Lower-level offenses' : CATS[ac[0].i].toLowerCase()} reports ${state.sel === null ? '' : 'in ' + where() + ' '}end in an arrest.`, w:`It is the lowest arrest rate of any offense here. Because so few cases are solved afterwards, preventing it is usually more practical than recovering losses.`});
+  if (ac.length) L.push({k:'Outcome', t:`Only ${insHL(Math.round(ac[0].r*100) + ' in 100')} ${CATS[ac[0].i] === 'Lower-level offenses' ? 'Lower-level offenses' : CATS[ac[0].i].toLowerCase()} reports ${state.sel === null ? '' : 'in ' + where() + ' '}end in an arrest.`, w:`It is the lowest arrest rate of any offense here.${ac.length > 1 ? ` The highest is ${CATS[ac[ac.length - 1].i] === 'Lower-level offenses' ? 'lower-level offenses' : CATS[ac[ac.length - 1].i].toLowerCase()}, at ${Math.round(ac[ac.length - 1].r*100)} in 100.` : ''}`});
   return L;
 }
 function renderInsights(){ INS = buildInsights(); if (state.ins >= INS.length) state.ins = 0;
