@@ -2251,7 +2251,7 @@ function initSide(){
   const all = new Array(NB.length).fill(0), y0 = new Array(NB.length).fill(0), y1 = new Array(NB.length).fill(0);
   for (const r of DATA.A){ all[r[0]] += r[4]; if (r[1] === 2020) y0[r[0]] += r[4]; if (r[1] === 2025) y1[r[0]] += r[4]; }
   const ok = d3.range(NB.length).filter(i => y0[i] >= 300), chg = i => (y1[i] - y0[i])/y0[i];
-  const W = [{i: d3.maxIndex(all), tag:'MOST', c:'#8B6CFF'}, {i: ok.sort((a,b) => chg(b) - chg(a))[0], tag:'RISING', c:'#F05252'}, {i: ok.sort((a,b) => chg(a) - chg(b))[0], tag:'IMPROVED', c:'#4ADE80'}];
+  const W = [{i: d3.maxIndex(all), tag:'MOST', c:'#8B6CFF'}, {i: ok.sort((a,b) => chg(b) - chg(a))[0], tag:'RISING', c:'#F05252'}, {i: ok.sort((a,b) => chg(a) - chg(b))[0], tag:'FELL MOST', c:'#4ADE80'}];
   if (NB.includes('CUF')) W.push({i: NB.indexOf('CUF'), tag:'CAMPUS', c:'#C4B1FF'});
   d3.select('#watch').selectAll('button').data(W).join('button').attr('class','fav').attr('data-i', d => d.i)
     .html(d => `<span class="av" style="background:${d.c}">${NB[d.i].replace(/[^A-Za-z ]/g,'').split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase()}</span><span class="txt">${NB[d.i]}</span><span class="tag">${d.tag}</span>`)
