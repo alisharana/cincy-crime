@@ -2251,7 +2251,7 @@ function initSide(){
   const all = new Array(NB.length).fill(0), y0 = new Array(NB.length).fill(0), y1 = new Array(NB.length).fill(0);
   for (const r of DATA.A){ all[r[0]] += r[4]; if (r[1] === 2020) y0[r[0]] += r[4]; if (r[1] === 2025) y1[r[0]] += r[4]; }
   const ok = d3.range(NB.length).filter(i => y0[i] >= 300), chg = i => (y1[i] - y0[i])/y0[i];
-  const W = [{i: d3.maxIndex(all), tag:'MOST', c:'#8B6CFF'}, {i: ok.sort((a,b) => chg(b) - chg(a))[0], tag:'RISING', c:'#F05252'}, {i: ok.sort((a,b) => chg(a) - chg(b))[0], tag:'FELL MOST', c:'#4ADE80'}];
+  const W = [{i: d3.maxIndex(all), tag:'MOST', c:'#8B6CFF'}, {i: ok.sort((a,b) => chg(b) - chg(a))[0], tag:'ROSE MOST', c:'#D24BEA'}, {i: ok.sort((a,b) => chg(a) - chg(b))[0], tag:'FELL MOST', c:'#5B5BF0'}];
   if (NB.includes('CUF')) W.push({i: NB.indexOf('CUF'), tag:'CAMPUS', c:'#C4B1FF'});
   d3.select('#watch').selectAll('button').data(W).join('button').attr('class','fav').attr('data-i', d => d.i)
     .html(d => `<span class="av" style="background:${d.c}">${NB[d.i].replace(/[^A-Za-z ]/g,'').split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase()}</span><span class="txt">${NB[d.i]}</span><span class="tag">${d.tag}</span>`)
@@ -2260,7 +2260,7 @@ function initSide(){
   const at = CATS.indexOf('Auto Theft'), dt = NB.indexOf('Downtown'), cuf = NB.indexOf('CUF');
   const V = [
     {t:'Late-night violence', c:'#E879F9', ico:'<svg viewBox="-9 -9 18 18">' + ic.moon + '</svg>', go:'#clock-card', f(){ state.ctype = 'V'; state.sel = null; state.year = 'all'; render(); animateTo(d3.maxIndex(CV)); }},
-    {t:'Car theft wave, 2023', c:'#8B6CFF', ico:'<svg viewBox="0 0 24 24">' + ic.car + '</svg>', go:'#overview', f(){ state.ctype = at >= 0 ? 'c' + at : 'P'; state.year = '2023'; state.sel = null; render(); }},
+    {t:'Car thefts peaked, 2023', c:'#8B6CFF', ico:'<svg viewBox="0 0 24 24">' + ic.car + '</svg>', go:'#overview', f(){ state.ctype = at >= 0 ? 'c' + at : 'P'; state.year = '2023'; state.sel = null; render(); }},
     {t:'Downtown since 2020', c:'#C4B1FF', ico:'<svg viewBox="0 0 24 24">' + ic.pin + '</svg>', go:'#rankings', f(){ state.sel = dt >= 0 ? dt : null; state.year = 'all'; state.ctype = 'all'; render(); }},
     {t:'Around campus', c:'#4ADE80', ico:'<svg viewBox="0 0 24 24">' + ic.cap + '</svg>', go:'#clock-card', f(){ state.sel = cuf >= 0 ? cuf : null; state.year = 'all'; state.ctype = 'all'; render(); }}];
   d3.select('#views').selectAll('button').data(V).join('button').attr('class','fav').attr('title', d => d.t)
