@@ -1288,7 +1288,7 @@ html,body,.card,.side,.topbar,.fpill,.kpc{transition:background-color .35s,color
       <div class="leadtxt">
         <div class="lbl" style="margin-bottom:10px">Cincinnati crime dashboard · 2020–2025</div>
         <h2>Explore where, when and what crime is reported in Cincinnati, and compare any neighborhood.</h2>
-        <p>This dashboard turns <b>150,732 Cincinnati Police reports</b> into clear answers: how much crime is reported, whether it is rising or falling, which neighborhoods and hours see the most reports, what kinds of crime happen, how often they end in an arrest, and how neighborhoods compare per resident. Use <b>Period</b>, <b>Crime type</b> and <b>Area</b> at the top to focus on what matters to you.</p>
+        <p>This dashboard turns <b><span data-total></span> Cincinnati Police reports</b> into clear answers: how much crime is reported, whether it is rising or falling, which neighborhoods and hours see the most reports, what kinds of crime happen, how often they end in an arrest, and how neighborhoods compare per resident. Use <b>Period</b>, <b>Crime type</b> and <b>Area</b> at the top to focus on what matters to you.</p>
         <div class="leadgo">
           <a href="#trend-card"><span>📈</span>Is crime rising or falling?</a>
           <a href="#where"><span>📍</span>Where does it happen?</a>
@@ -1339,7 +1339,7 @@ html,body,.card,.side,.topbar,.fpill,.kpc{transition:background-color .35s,color
         <svg id="gauge" role="img" aria-label="Data reliability gauge"></svg>
         <p class="qshort">Rates how complete, precise and current the police dataset is. It says nothing about how safe an area is.</p>
         <div class="qdet" id="qdet" hidden><div class="qrows" id="qrows"></div>
-        <p class="qnote">The average of five checks on the 150,732 police reports from 2020 to 2025, each weighted equally.</p></div>
+        <p class="qnote">The average of five checks on the <span data-total></span> police reports from 2020 to 2025, each weighted equally.</p></div>
       </div>
       <div hidden><span id="kl4"></span><span id="kv4"></span><span id="kd4"></span></div>
 
@@ -1463,9 +1463,9 @@ html,body,.card,.side,.topbar,.fpill,.kpc{transition:background-color .35s,color
     <div><div class="k">SOURCE</div><div class="v">Cincinnati Police</div></div>
     <div><div class="k">PORTAL</div><div class="v">data.cincinnati-oh.gov</div></div>
     <div><div class="k">DATASET</div><div class="v">Reported Crime</div></div>
-    <div><div class="k">DOWNLOADED</div><div class="v">Dec 2, 2026</div></div>
-    <div><div class="k">RAW RECORDS</div><div class="v">172,056</div></div>
-    <div><div class="k">USED (2020–25)</div><div class="v">150,732</div></div>
+    <div><div class="k">DOWNLOADED</div><div class="v" data-downloaded></div></div>
+    <div><div class="k">RAW RECORDS</div><div class="v" data-raw></div></div>
+    <div><div class="k">USED (2020–25)</div><div class="v" data-total></div></div>
     <div><div class="k">NEIGHBORHOODS</div><div class="v">51</div></div>
     <div><div class="k">ONE ROW =</div><div class="v">one report</div></div>
     <div><div class="k">BUILT BY</div><div class="v">Alisha Rana · Zarvio Labs</div></div>
@@ -1481,6 +1481,7 @@ html,body,.card,.side,.topbar,.fpill,.kpc{transition:background-color .35s,color
     <li><span><b>Lower-level offenses (“Part 2”).</b> In the FBI's crime-reporting system, Part 1 is the short list of the most serious crimes (homicide, rape, robbery, aggravated assault, burglary, theft, vehicle theft, arson). Part 2 is everything else, such as simple assault, vandalism, fraud, drug offenses, weapons violations, DUI and disorderly conduct. The city data puts them in one group.</span></li>
     <li><span><b>Per-resident rates</b> use 2020 Census population for each neighborhood, from the City Planning Department's neighborhood estimates. Areas under 1,000 residents, or police labels that combine two neighborhoods, get no rate. The estimates overlap slightly, so rates are approximate.</span></li>
     <li><span><b>Locations</b> are block-level and grouped into ~500 m squares for the map. Strangulation became its own category in 2023.</span></li>
+    <li><span><b>Privacy shift.</b> The city moves each published location slightly to protect privacy, usually about 100 m and at most about 250 m, and the shift changes with every download. Block addresses stay the same. Because of this, a small share of reports can land in a neighboring area, and neighborhood and map counts can change slightly between downloads.</span></li>
   </ol>
   <button class="gb" id="download2" style="margin-top:18px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download the filtered data (CSV)</button>
 </aside>
@@ -1531,6 +1532,9 @@ const CMP = ['#A78BFA','#5BB8F5','#4ADE80','#F472B6','#FACC15','#2DD4BF','#E4E4E
 const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'], MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DOW = ['MON','TUE','WED','THU','FRI','SAT','SUN'], DOWL = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const fmt = d3.format(','), pct = (v, d=0) => (v*100).toFixed(d) + '%';
+document.querySelectorAll('[data-total]').forEach(e => e.textContent = fmt(DATA.total));
+document.querySelectorAll('[data-raw]').forEach(e => e.textContent = fmt(DATA.raw));
+document.querySelectorAll('[data-downloaded]').forEach(e => e.textContent = DATA.downloaded || '');
 const fmtK = v => v >= 10000 ? (v/1000).toFixed(1).replace(/\.0$/,'') + 'k' : fmt(v);
 const h12 = h => { h = ((h % 24) + 24) % 24; return {n: h % 12 === 0 ? 12 : h % 12, ap: h < 12 ? 'AM' : 'PM'}; };
 const hrL = h => { const t = h12(h); return t.n + ' ' + t.ap; };

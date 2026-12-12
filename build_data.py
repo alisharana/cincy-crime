@@ -7,7 +7,9 @@ Run it from the project folder:
 
 What it reads
   data/Cincinnati_Crime_2020_2025_dashboard_data.csv   one row per police report
-  data/data.json (the previous version)                 map tiles, map-square labels, raw record count
+  data/meta.json (from clean_raw.py, optional)          raw record count, download date
+  data/data.json (the previous version)                 map tiles, map-square labels, and
+                                                        fallback raw count / download date
 
 What it writes
   data/data.json   a fresh copy, in exactly the shape index.html expects
@@ -28,6 +30,7 @@ import pandas as pd
 # ---------------------------------------------------------------- settings
 CSV_PATH = Path("data/Cincinnati_Crime_2020_2025_dashboard_data.csv")
 JSON_PATH = Path("data/data.json")
+META_PATH = Path("data/meta.json")   # written by clean_raw.py: raw row count, download date
 FIRST_YEAR, LAST_YEAR = 2020, 2025
 
 # Crime categories in the order the dashboard uses (index = position).
@@ -55,6 +58,7 @@ def main():
         sys.exit(f"Missing {CSV_PATH}. Put the clean CSV in the data folder first.")
 
     old = json.loads(JSON_PATH.read_text()) if JSON_PATH.exists() else {}
+    meta = json.loads(META_PATH.read_text()) if META_PATH.exists() else {}
 
     df = pd.read_csv(CSV_PATH)
     df = df[df["Year"].between(FIRST_YEAR, LAST_YEAR)].copy()
@@ -129,7 +133,8 @@ def main():
         "M": M,
         "unkShare": round(float((df["TimeKnown"] == "No").mean()), 2),
         "total": int(len(df)),
-        "raw": int(old.get("raw", len(df))),
+        "raw": int(meta.get("raw", old.get("raw", len(df)))),
+        "downloaded": meta.get("downloaded", old.get("downloaded", "Dec 2, 2026")),
         "CH": CH,
         "TILES": old.get("TILES", {}),
     }
