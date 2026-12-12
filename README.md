@@ -68,4 +68,4 @@ The scripts need Python 3 and pandas. The CSV files in `data/` are large and are
 
 ## Screenshot
 
-_Screenshot coming soon._
+![Cincinnati Crime Report dashboard overview, dark mode](screenshot.png)
